@@ -63,6 +63,8 @@
     .warn { background:#fff4d6; border:1px solid #f0dc9a; color:#7a5200; border-radius:12px; padding:10px 14px; margin-top:14px; }
     #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1d2433; color:#fff; padding:12px 22px; border-radius:12px; font-size:16px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:50; max-width: 92vw; text-align:center; }
     #toast.on { opacity:1; }
+    .contact { background:#eef2fb; border-color:#c9d5f2; }
+    .contact a { color:var(--navy); font-weight:700; }
     footer { text-align:center; color:var(--muted); font-size:14px; margin-top:34px; }
   </style>
 </head>
@@ -171,6 +173,17 @@
           النافذة مبنية بـ Shadow DOM وأوراق أنماط قابلة للإنشاء حتى لا تتأثر بتنسيق موقع المدرسة ولا تُحجب بسياسات CSP الخاصة بالأنماط.
           حجم الإشارة الحالية: <b id="size">…</b>.</p>
       </details>
+    </section>
+
+    <section class="card contact">
+      <div class="sec" role="heading" aria-level="2">💬 تواصل معي</div>
+      <p style="margin:6px 0">إذا احتجت أي مساعدة أو لديك اقتراح لتحسين الأداة، تواصل معي:</p>
+      <p style="margin:6px 0">
+        ✉️ <a class="mono" href="mailto:youssefmahfoudhi55@gmail.com">youssefmahfoudhi55@gmail.com</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.facebook.com/m.youcifer/" target="_blank" rel="noopener noreferrer">فيسبوك (Facebook)</a>
+      </p>
+      <div class="fr">Besoin d’aide ou une idée d’amélioration ? Contactez-moi par e-mail ou sur Facebook.</div>
     </section>
 
     <footer>دفتر القسم · أداة مجانية مفتوحة المصدر للأساتذة · Cahier de classe</footer>
