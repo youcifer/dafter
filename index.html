@@ -11,6 +11,10 @@
     body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 "Segoe UI", Tahoma, Arial, "Noto Naskh Arabic", sans-serif; }
     .wrap { max-width: 860px; margin: 0 auto; padding: 0 18px 60px; }
     header { background: linear-gradient(135deg, var(--red), var(--red2)); color:#fff; padding: 34px 18px 40px; text-align:center; }
+    .topbar { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+    .topbar a { color:#fff; text-decoration:none; font-size:15px; font-weight:600; padding:4px 16px; border-radius:999px;
+                background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.45); }
+    .topbar a:hover { background:rgba(255,255,255,.35); }
     header .t { font-size: 40px; font-weight: 800; line-height: 1.2; }
     header p { margin: 8px auto 0; max-width: 640px; font-size: 19px; opacity: .96; }
     header .fr { font-size: 14px; margin-top: 4px; }
@@ -70,6 +74,10 @@
 </head>
 <body>
   <header>
+    <nav class="topbar" aria-label="تواصل مع المطوّر">
+      <a href="mailto:youssefmahfoudhi55@gmail.com" title="Contacter le développeur">✉️ تواصل مع المطوّر</a>
+      <a href="https://www.facebook.com/m.youcifer/" target="_blank" rel="noopener noreferrer" title="Facebook">فيسبوك</a>
+    </nav>
     <div class="t" role="heading" aria-level="1">دفتر القسم</div>
     <p>حوّل جدول التلاميذ أو كشف الأعداد إلى <b>PDF (A4)</b> أو <b>Excel</b> بنقرة واحدة — بدون تثبيت أي شيء.</p>
     <div class="fr">Cahier de classe — outil gratuit : un clic → PDF A4 ou Excel, rien à installer.</div>
