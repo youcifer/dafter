@@ -1,0 +1,131 @@
+/* دفتر القسم — printable.css
+ * Part 1 (this half) is applied INSIDE the Shadow DOM overlay: dialog UI + the A4 sheet.
+ * Part 2 (after the DOCUMENT marker) is applied to the portal page ONLY while printing:
+ * @page rules (size, margins, footer with page numbers) and "show only the sheet" rules.
+ * extractor.js splits this file at the marker.
+ */
+:host { all: initial; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+.backdrop {
+  position: fixed; inset: 0; z-index: 2147483647; overflow: auto;
+  background: rgba(15, 23, 42, .66);
+  direction: rtl; text-align: right; color: #1d2433;
+  font: 14px/1.6 "Segoe UI", Tahoma, Arial, "Noto Naskh Arabic", sans-serif;
+}
+.dialog {
+  max-width: 1000px; margin: 20px auto; background: #f4f6fa; border-radius: 16px;
+  overflow: hidden; box-shadow: 0 18px 60px rgba(0, 0, 0, .4);
+}
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; color: #fff; background: linear-gradient(135deg, #e70013, #b0000f);
+}
+.top h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+.top p { margin: 2px 0 0; font-size: 12px; opacity: .92; }
+.x {
+  flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255, 255, 255, .22); color: #fff; font-size: 18px;
+}
+.x:hover { background: rgba(255, 255, 255, .38); }
+.body { padding: 14px 18px 18px; }
+
+.msg { padding: 10px 14px; border-radius: 10px; background: #eef2ff; color: #3730a3; }
+.msg.ok { background: #e7f7ec; color: #14612a; }
+.msg.warn { background: #fff4d6; color: #7a5200; }
+.msg.err { background: #fde8e8; color: #8a1c1c; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 8px; }
+.btn {
+  font: inherit; cursor: pointer; border: 1px solid #cfd5e3; background: #fff; color: #1d2433;
+  border-radius: 12px; padding: 8px 14px;
+}
+.btn:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.btn.big {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 16px 10px; font-size: 19px; font-weight: 700; color: #fff; border: 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+}
+.btn.big small { font-size: 12px; font-weight: 400; opacity: .92; }
+.btn.big.pdf { background: #1f3f8f; }
+.btn.big.csv { background: #e70013; }
+.btn.big:hover { filter: brightness(1.1); }
+.small-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.small-row .btn { font-size: 12.5px; padding: 5px 12px; color: #555; }
+
+.tip {
+  margin-bottom: 10px; padding: 8px 12px; background: #fff8e1; border: 1px solid #f0dc9a;
+  border-radius: 10px; font-size: 12.5px; line-height: 1.8;
+}
+.opts {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 8px 12px;
+  background: #fff; border: 1px solid #dde2ec; border-radius: 10px; font-size: 13px;
+}
+.opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.opts input[type=number] { width: 56px; }
+h2.sec { margin: 14px 0 6px; font-size: 12.5px; font-weight: 600; color: #6b7280; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 96px; overflow: auto; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 3px 11px;
+  border-radius: 999px; border: 1px solid #dde2ec; background: #fff; color: #6b7280;
+  font-size: 12px; user-select: none;
+}
+.chip input { display: none; }
+.chip.on { background: #fdecee; border-color: #e70013; color: #b0000f; }
+.chip.on::before { content: "✓"; font-weight: 700; }
+.paper {
+  margin-top: 8px; padding: 18px; background: #fff; border: 1px solid #dde2ec;
+  border-radius: 10px; overflow: auto;
+}
+.foot { padding: 10px 14px; text-align: center; font-size: 12.5px; color: #1c5a31; background: #e4f4ea; }
+
+/* ---------- A4 sheet ---------- */
+.sheet { color: #1d2433; font-size: 11px; min-width: 700px; }
+.sheet table { border-collapse: collapse; width: 100%; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.titles { flex: 1; }
+.sheet h3 { margin: 0 0 6px; font-size: 17px; color: #1f3f8f; }
+.sheet h4 { margin: 0; font-size: 12px; font-weight: 700; color: #243044; }
+.status {
+  flex: none; padding: 5px 12px; border: 1px solid #d3d9e6; background: #f5f6f8; color: #555;
+  font-size: 11px; border-radius: 2px;
+}
+.status:empty, h4:empty { display: none; }
+.info { margin-bottom: 14px; }
+.info td { border: 1px solid #d3d9e6; padding: 6px 9px; text-align: start; font-weight: 600; }
+.info td.k { width: 14%; background: #eef2fb; color: #3b5ca8; }
+.info td.v { width: 36%; }
+.data th, .data td { border: 1px solid #d3d9e6; padding: 6px 8px; vertical-align: middle; }
+.data thead th { background: #1f3f8f; color: #fff; text-align: center; font-weight: 700; border-color: rgba(255, 255, 255, .3); }
+.data thead th.sub { background: #eef2fb; color: #1f3f8f; border-color: #d3d9e6; }
+.data th .nb { white-space: nowrap; unicode-bidi: isolate; display: inline-block; }
+.data tbody td { text-align: start; }
+.data tbody td.num { text-align: center; font-weight: 700; width: 30px; }
+.data tbody td.strong { font-weight: 700; }
+.data tbody td.blank { min-width: 44px; }
+.data tbody tr:nth-child(even) td { background: #fafbfe; }
+.data thead { display: table-header-group; }
+.data tr { break-inside: avoid; }
+
+@media print {
+  .backdrop { position: static; overflow: visible; background: none; }
+  .dialog { max-width: none; margin: 0; border-radius: 0; box-shadow: none; background: #fff; overflow: visible; }
+  .np { display: none !important; }
+  .body { padding: 0; }
+  .paper { margin: 0; padding: 0; border: 0; border-radius: 0; overflow: visible; }
+  .sheet { min-width: 0; font-size: 10.5px; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* @@DOCUMENT@@ */
+@page {
+  margin: 14mm 12mm 16mm;
+  @bottom-right { content: var(--foot); font: 9px "Segoe UI", Tahoma, Arial, sans-serif; color: #7a8294; }
+  @bottom-left { content: "صفحة " counter(page) " من " counter(pages); font: 9px "Segoe UI", Tahoma, Arial, sans-serif; color: #7a8294; }
+}
+@media print {
+  html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body > *:not(#drq-host) { display: none !important; }
+  #drq-host { display: block !important; position: static !important; width: auto !important; height: auto !important; }
+}

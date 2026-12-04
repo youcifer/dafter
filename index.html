@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دفتر القسم — صدّر جدول التلاميذ إلى PDF أو Excel</title>
+  <meta name="description" content="أداة مجانية للأساتذة: اسحب الزر إلى شريط المفضلة ثم اضغط عليه في موقع المدرسة لتحميل قائمة التلاميذ بصيغة PDF أو Excel. محلي 100%.">
+  <style>
+    :root { --red:#e70013; --red2:#b0000f; --navy:#1f3f8f; --ink:#1d2433; --muted:#5b6475; --line:#e1e5ee; --bg:#f4f6fa; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.8 "Segoe UI", Tahoma, Arial, "Noto Naskh Arabic", sans-serif; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 18px 60px; }
+    header { background: linear-gradient(135deg, var(--red), var(--red2)); color:#fff; padding: 34px 18px 40px; text-align:center; }
+    header .t { font-size: 40px; font-weight: 800; line-height: 1.2; }
+    header p { margin: 8px auto 0; max-width: 640px; font-size: 19px; opacity: .96; }
+    header .fr { font-size: 14px; margin-top: 4px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding: 22px 22px 24px; margin-top: 22px; box-shadow: 0 2px 10px rgba(20,30,60,.05); }
+    .step-h { display:flex; align-items:center; gap:12px; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .num { flex:none; width:40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; display:grid; place-items:center; font-size:22px; }
+    /* French lines are LTR runs inside the RTL page (keeps punctuation on the correct side) */
+    .fr { color: var(--muted); font-size: 14.5px; direction: ltr; unicode-bidi: isolate; }
+    div.fr, p.fr { text-align: right; }
+    header .fr { color: #fff; opacity: .9; text-align: center; }
+    .stage { margin: 18px 0 6px; text-align:center; }
+    /* the draggable bookmarklet button. Its real text is only «دفتر القسم» so the bookmark gets a short name;
+       the long invitation is generated content. */
+    a.bm { display:inline-block; padding: 18px 30px; border-radius: 16px; background: var(--red); color:#fff; text-decoration:none;
+           font-size: 24px; font-weight: 800; cursor: grab; box-shadow: 0 6px 18px rgba(231,0,19,.35); border: 3px dashed rgba(255,255,255,.6); }
+    a.bm::before { content: "📒 "; }
+    a.bm::after { content: " — اسحبني إلى شريط المفضلة"; font-weight: 600; }
+    a.bm:hover { filter: brightness(1.08); }
+    a.bm[aria-disabled="true"] { background:#9aa1b0; box-shadow:none; cursor: progress; }
+    .bar { margin: 18px auto 0; max-width: 520px; background:#e9ecf3; border:1px solid #d3d8e4; border-radius: 10px 10px 0 0; padding: 7px 12px; display:flex; gap:8px; align-items:center; font-size:13px; color:#555; }
+    .bar .chip { background:#fff; border:1px solid #cfd5e3; border-radius: 6px; padding: 1px 10px; }
+    .bar .chip.me { background:#fdecee; border-color: var(--red); color: var(--red2); font-weight:700; }
+    .arrow { font-size: 30px; line-height: 1; color: var(--navy); animation: bob 1.2s infinite; }
+    @keyframes bob { 50% { transform: translateY(-7px); } }
+    .hint { font-size: 15px; color: var(--muted); margin-top: 10px; }
+    kbd { background:#eef0f5; border:1px solid #cdd2de; border-bottom-width:2px; border-radius:5px; padding:0 6px; font-size:14px; }
+    .mock { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+    .mock span { display:block; text-align:center; border-radius:12px; padding:14px 8px; color:#fff; font-weight:700; font-size:18px; }
+    .mock small { display:block; font-weight:400; font-size:12px; opacity:.9; }
+    .privacy { background:#e8f6ed; border-color:#b9e2c7; }
+    .privacy .ph { margin:0 0 6px; font-size: 24px; font-weight: 700; color:#14612a; }
+    .privacy ul { margin: 6px 0 0; padding-inline-start: 22px; }
+    .privacy li { margin: 4px 0; }
+    .sec { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+    .btn { font:inherit; font-weight:700; cursor:pointer; border:0; border-radius:12px; padding:10px 20px; background:var(--navy); color:#fff; }
+    .btn:hover { filter:brightness(1.1); }
+    table.demo { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+    table.demo th, table.demo td { border:1px solid #d3d9e6; padding:5px 8px; text-align:start; }
+    table.demo thead th { background:var(--navy); color:#fff; text-align:center; }
+    table.demo thead th.s { background:#eef2fb; color:var(--navy); }
+    table.info { width:100%; border-collapse:collapse; margin:10px 0; font-size:14px; }
+    table.info td { border:1px solid #d3d9e6; padding:4px 8px; }
+    table.info td:nth-child(odd) { background:#eef2fb; color:#3b5ca8; width:16%; }
+    .stat { display:inline-block; padding:2px 12px; border:1px solid #d3d9e6; background:#f5f6f8; border-radius:3px; font-size:13px; }
+    details { border-top:1px solid var(--line); padding: 10px 0; }
+    details:first-of-type { border-top:0; }
+    summary { cursor:pointer; font-weight:700; }
+    code, .mono { direction:ltr; unicode-bidi:isolate; background:#eef0f5; border-radius:5px; padding:0 6px; font-size:14px; }
+    a.alt { display:inline-block; padding:6px 16px; border-radius:10px; background:#eef2fb; color:var(--navy); text-decoration:none; border:2px dashed #9db1e3; font-weight:700; cursor:grab; }
+    .warn { background:#fff4d6; border:1px solid #f0dc9a; color:#7a5200; border-radius:12px; padding:10px 14px; margin-top:14px; }
+    #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1d2433; color:#fff; padding:12px 22px; border-radius:12px; font-size:16px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:50; max-width: 92vw; text-align:center; }
+    #toast.on { opacity:1; }
+    footer { text-align:center; color:var(--muted); font-size:14px; margin-top:34px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="t" role="heading" aria-level="1">دفتر القسم</div>
+    <p>حوّل جدول التلاميذ أو كشف الأعداد إلى <b>PDF (A4)</b> أو <b>Excel</b> بنقرة واحدة — بدون تثبيت أي شيء.</p>
+    <div class="fr">Cahier de classe — outil gratuit : un clic → PDF A4 ou Excel, rien à installer.</div>
+  </header>
+
+  <div class="wrap">
+    <!-- STEP 1 -->
+    <section class="card">
+      <div class="step-h"><span class="num">1</span><span role="heading" aria-level="2">اسحب الزر إلى شريط المفضلة (مرة واحدة فقط)</span></div>
+      <div class="fr">Glissez le bouton vers la barre de favoris (une seule fois).</div>
+      <div class="stage">
+        <a id="bm" class="bm" href="#" draggable="true" aria-disabled="true">دفتر القسم</a>
+        <div class="arrow" aria-hidden="true">⬇</div>
+        <div class="bar" aria-hidden="true"><span>☆</span><span class="chip">Gmail</span><span class="chip me">📒 دفتر القسم</span><span class="chip">…</span></div>
+      </div>
+      <div class="hint">اضغط بالفأرة على الزر الأحمر <b>واسحبه</b> إلى الشريط الموجود تحت شريط العنوان.
+        إن لم يظهر الشريط: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> (على Mac: <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>).<br>
+        <span class="fr">Barre cachée ? Ctrl + Maj + B. Ne cliquez pas : faites-le glisser.</span></div>
+      <div id="buildWarn" class="warn" hidden></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card">
+      <div class="step-h"><span class="num">2</span><span role="heading" aria-level="2">افتح كشف الأعداد في موقع المدرسة ثم اضغط على «دفتر القسم»</span></div>
+      <div class="fr">Ouvrez le relevé sur le portail de l’école, puis cliquez sur le marque-page.</div>
+      <p style="margin:10px 0 0">ينتظر اكتمال تحميل الجدول ثم تظهر نافذة فيها <b>معاينة الورقة</b> وزرّان كبيران:</p>
+      <div class="mock" aria-hidden="true">
+        <span style="background:var(--navy)">🖨 طباعة / تحميل PDF (A4)<small>Imprimer / PDF</small></span>
+        <span style="background:var(--red)">⬇ تنزيل ملف Excel (CSV)<small>Télécharger Excel</small></span>
+      </div>
+      <div class="hint">في نافذة الطباعة اختر «حفظ بتنسيق PDF» والورق A4، وفعّل «الرسومات في الخلفية» إن ظهرت الألوان باهتة.</div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section class="card privacy">
+      <div class="ph" role="heading" aria-level="2">🔒 محلي 100% — Données 100 % locales</div>
+      <ul>
+        <li>كل شيء يعمل <b>داخل تبويب متصفحك</b> على جهازك. أسماء التلاميذ وأرقام التعريف <b>لا تُرسل إلى أي خادم</b> ولا تُحفظ في أي مكان.</li>
+        <li>هذه الصفحة <b>لا ترى بياناتك</b>: الإشارة المرجعية تعمل في صفحة المدرسة نفسها ولا تتصل بأي موقع.</li>
+        <li>لا حساب، لا إعلانات، لا تتبّع. الكود مفتوح ويمكن الاطلاع عليه: <a href="extractor.js">extractor.js</a> · <a href="printable.css">printable.css</a>.</li>
+        <li class="fr">Les noms et identifiants des élèves restent dans votre navigateur : rien n’est envoyé ni stocké.</li>
+      </ul>
+    </section>
+
+    <!-- DEMO -->
+    <section class="card" id="demoCard">
+      <div class="sec" role="heading" aria-level="2">جرّبها الآن على جدول تجريبي</div>
+      <div class="fr">Essayez sur un tableau fictif (noms inventés).</div>
+      <p style="margin:8px 0">اضغط الزر لتشغيل «دفتر القسم» على الجدول التالي كما لو كان كشف أعداد حقيقياً:</p>
+      <button id="demoBtn" class="btn">▶ جرّب على الجدول التجريبي</button>
+
+      <div id="demo" style="margin-top:16px">
+        <h3 style="margin:0;color:#1f3f8f;font-size:18px">تنزيل الأعداد — المواد الإجبارية</h3>
+        <h4 style="margin:2px 0 6px;font-size:14px">مجال اللغات الأجنبية (الفرنسية) — فرنسية - تواصل شفوي ومحفوظات ( / 20 )</h4>
+        <span class="stat">حالة النشر: غير منشورة</span>
+        <table class="info">
+          <tr><td>المندوبية الجهوية للتربية</td><td>منوبة</td><td>المؤسسة</td><td>المدرسة الابتدائية مثال (110000000)</td></tr>
+          <tr><td>المستوى</td><td>السنة الخامسة من التعليم الأساسي</td><td>القسم</td><td>السنة الخامسة من التعليم الأساسي 3</td></tr>
+          <tr><td>الفترة</td><td>الثلاثي الأول</td><td>المجال الفرعي</td><td>مجال اللغات الأجنبية (الفرنسية)</td></tr>
+        </table>
+        <table class="demo notes-table">
+          <thead>
+            <tr><th rowspan="2">رقم</th><th rowspan="2">المعرّف الوحيد</th><th rowspan="2">الاسم واللقب</th><th rowspan="2">إسم ولقب الأب</th><th colspan="3">مجال اللغات الأجنبية</th></tr>
+            <tr><th class="s">فرنسية - تواصل شفوي ومحفوظات ( / 20 )</th><th class="s">معدل المواد المعروضة</th><th class="s">ملاحظات</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>016948072819</td><td><b>أحمد بن عمر</b></td><td>علي بن يوسف بن عمر</td><td>--.--</td><td>--.--</td><td><textarea style="width:100%;height:22px" aria-label="ملاحظات"></textarea></td></tr>
+            <tr><td>2</td><td>016948080738</td><td><b>فاطمة الجبالي</b></td><td>سلمى بن نور بن الجبالي</td><td>--.--</td><td>--.--</td><td><textarea style="width:100%;height:22px" aria-label="ملاحظات"></textarea></td></tr>
+            <tr><td>3</td><td>017012040458</td><td><b>مريم المرزوقي</b></td><td>يوسف بن إيمان بن المرزوقي</td><td>--.--</td><td>--.--</td><td><textarea style="width:100%;height:22px" aria-label="ملاحظات"></textarea></td></tr>
+            <tr><td>4</td><td>016948096576</td><td><b>علي التليلي</b></td><td>نور بن ياسين بن التليلي</td><td>--.--</td><td>--.--</td><td><textarea style="width:100%;height:22px" aria-label="ملاحظات"></textarea></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HELP -->
+    <section class="card">
+      <div class="sec" role="heading" aria-level="2">مشاكل شائعة — Dépannage</div>
+      <details>
+        <summary>تظهر رسالة «لا يوجد جدول في هذه الصفحة»</summary>
+        <p>انتظر حتى يكتمل تحميل الجدول في موقع المدرسة ثم اضغط «إعادة الفحص» داخل النافذة (أو اضغط الإشارة من جديد). تأكد أنك في صفحة القائمة أو كشف الأعداد.</p>
+      </details>
+      <details>
+        <summary>الإشارة المرجعية لا تعمل أو المتصفح رفض الزر الطويل</summary>
+        <p>بعض المتصفحات تقبل روابط أقصر فقط. اسحب «النسخة القصيرة» بدلاً منه (تحتاج اتصالاً بالإنترنت عند الاستعمال):</p>
+        <p><a id="bmLoader" class="alt" href="#" draggable="true" aria-disabled="true">دفتر القسم (قصيرة)</a></p>
+        <p class="fr">Si le marque-page long est refusé, utilisez la version courte (nécessite Internet).
+          Si le portail bloque les scripts externes, un message vous le dira : revenez alors à la version complète.</p>
+      </details>
+      <details>
+        <summary>الألوان باهتة في ملف PDF</summary>
+        <p>في نافذة الطباعة افتح «المزيد من الإعدادات» وفعّل <b>«الرسومات في الخلفية» / Background graphics</b>، واختر الورق <b>A4</b>، وألغِ «الرؤوس والتذييلات».</p>
+      </details>
+      <details>
+        <summary>الأرقام الطويلة تظهر 1.69E+11 في Excel</summary>
+        <p>أبقِ خيار «الحفاظ على أرقام التعريف في Excel» مفعّلاً قبل التنزيل (يكتب الأرقام بصيغة <code>="016948…"</code>).</p>
+      </details>
+      <details>
+        <summary>للمطوّرين: كيف تُبنى الإشارة؟</summary>
+        <p>تقرأ هذه الصفحة الملفين <code>extractor.js</code> و<code>printable.css</code> عند التحميل، وتدمج التنسيق داخل السكربت وتحوّله إلى رابط <code>javascript:</code> واحد مكتفٍ بذاته (لا طلبات شبكة عند الاستعمال).
+          النافذة مبنية بـ Shadow DOM وأوراق أنماط قابلة للإنشاء حتى لا تتأثر بتنسيق موقع المدرسة ولا تُحجب بسياسات CSP الخاصة بالأنماط.
+          حجم الإشارة الحالية: <b id="size">…</b>.</p>
+      </details>
+    </section>
+
+    <footer>دفتر القسم · أداة مجانية مفتوحة المصدر للأساتذة · Cahier de classe</footer>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+
+    function toast(msg) {
+      var t = $('toast'); t.textContent = msg; t.className = 'on';
+      clearTimeout(toast.h); toast.h = setTimeout(function () { t.className = ''; }, 3800);
+    }
+
+    // Strip comment-only lines and indentation. Line breaks are kept, so it is always safe for ASI.
+    function minify(src) {
+      return src.split('\n').map(function (l) { return l.trim(); }).filter(function (l) {
+        return l && l.indexOf('//') !== 0 && l.indexOf('/*') !== 0 && l.charAt(0) !== '*';
+      }).join('\n');
+    }
+
+    function get(url) {
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error(url + ' ' + r.status);
+        return r.text();
+      });
+    }
+
+    var MSG_BLOCKED = 'تعذّر تحميل «دفتر القسم»: موقع المدرسة يمنع السكربتات الخارجية.\n' +
+      'استعمل الزر الأحمر «النسخة الكاملة» من صفحة دفتر القسم.\n\n' +
+      'Le portail bloque les scripts externes. Utilisez le marque-page complet.';
+
+    function build() {
+      return Promise.all([get('extractor.js'), get('printable.css')]).then(function (r) {
+        var js = r[0], css = r[1];
+        var bundled = js.split('"__PRINTABLE_CSS__"').join(JSON.stringify(css));
+        if (bundled === js) throw new Error('placeholder not found in extractor.js');
+
+        // 1) complete, self-contained bookmarklet (no network at use time)
+        var full = 'javascript:' + encodeURIComponent(minify(bundled) + '\nvoid 0;');
+
+        // 2) short loader: fetches extractor.js from this site; warns clearly if the portal's CSP blocks it
+        var src = new URL('extractor.js', location.href).href;
+        var loaderCode =
+          '(function(){var d=document,s=d.createElement("script"),t;' +
+          'function f(){clearTimeout(t);if(!window.__drqLoaded)alert(' + JSON.stringify(MSG_BLOCKED) + ');}' +
+          's.src=' + JSON.stringify(src) + '+"?t="+Date.now();' +
+          's.onerror=f;s.onload=function(){clearTimeout(t)};t=setTimeout(f,9000);' +
+          '(d.body||d.documentElement).appendChild(s)})();void 0;';
+        var loader = 'javascript:' + encodeURIComponent(loaderCode);
+        return { full: full, loader: loader };
+      });
+    }
+
+    function arm(a, href) {
+      a.setAttribute('href', href);
+      a.removeAttribute('aria-disabled');
+    }
+
+    // A plain click would run the code on THIS page, so explain instead.
+    ['bm', 'bmLoader'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) {
+        e.preventDefault();
+        toast('لا تضغط على الزر — اسحبه بالفأرة إلى شريط المفضلة ⬆   (Glissez-le, ne cliquez pas)');
+      });
+    });
+
+    build().then(function (b) {
+      arm($('bm'), b.full);
+      arm($('bmLoader'), b.loader);
+      $('size').textContent = Math.round(b.full.length / 1024) + ' KB';
+      window.__drqBookmarklet = b; // handy for testing
+    }).catch(function (err) {
+      var w = $('buildWarn');
+      w.hidden = false;
+      w.textContent = location.protocol === 'file:'
+        ? 'افتح هذه الصفحة من عنوان الموقع على الإنترنت (https://…) وليس كملف محفوظ على الجهاز، وإلا لن يُجهَّز الزر.'
+        : 'تعذّر تجهيز الزر (' + err.message + '). أعد تحميل الصفحة.';
+    });
+
+    // demo: run the same script the bookmark runs, on the fictional table above
+    $('demoBtn').addEventListener('click', function () {
+      var s = document.createElement('script');
+      s.src = 'extractor.js?t=' + Date.now();
+      s.onerror = function () { toast('تعذّر تحميل extractor.js'); };
+      document.body.appendChild(s);
+    });
+  })();
+  </script>
+</body>
+</html>
