@@ -117,8 +117,9 @@
       <ul>
         <li>كل شيء يعمل <b>داخل تبويب متصفحك</b> على جهازك. أسماء التلاميذ وأرقام التعريف <b>لا تُرسل إلى أي خادم</b> ولا تُحفظ في أي مكان.</li>
         <li>هذه الصفحة <b>لا ترى بياناتك</b>: الإشارة المرجعية تعمل في صفحة المدرسة نفسها ولا تتصل بأي موقع.</li>
-        <li>لا حساب، لا إعلانات، لا تتبّع. الكود مفتوح ويمكن الاطلاع عليه: <a href="extractor.js">extractor.js</a> · <a href="printable.css">printable.css</a>.</li>
-        <li class="fr">Les noms et identifiants des élèves restent dans votre navigateur : rien n’est envoyé ni stocké.</li>
+        <li>لا حساب ولا إعلانات، والإشارة المرجعية نفسها <b>لا تتصل بأي موقع</b> أثناء الاستعمال.</li>
+        <li>الكود مفتوح ويمكن الاطلاع عليه: <a href="extractor.js">extractor.js</a> · <a href="printable.css">printable.css</a>.</li>
+        <li class="fr">Les noms et identifiants des élèves restent dans votre navigateur : rien n’est envoyé ni stocké. Le marque-page ne contacte aucun site.</li>
       </ul>
     </section>
 
@@ -282,6 +283,28 @@
       s.onerror = function () { toast('تعذّر تحميل extractor.js'); };
       document.body.appendChild(s);
     });
+  })();
+  </script>
+
+  <script>
+  // Anonymous, invisible visit counter for THIS landing page only (the bookmark itself never contacts any server).
+  // Sends no student data and no personal data: just a "+1" to a counter. Skipped on localhost / file:, and when the
+  // browser sends "Do Not Track". Owner: open the page once with ?nocount so your own browser is never counted.
+  (function () {
+    'use strict';
+    var NS = 'dar-al-qism-23b468ce99';
+    try {
+      if (/[?&]nocount\b/.test(location.search)) { localStorage.setItem('drq_u', '1'); sessionStorage.setItem('drq_v', '1'); return; }
+      var h = location.hostname;
+      if (h === 'localhost' || h === '127.0.0.1' || location.protocol === 'file:') return;
+      if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+      var hit = function (key) {
+        fetch('https://abacus.jasoncameron.dev/hit/' + NS + '/' + key, { mode: 'no-cors', cache: 'no-store', keepalive: true })
+          .catch(function () {});
+      };
+      if (!sessionStorage.getItem('drq_v')) { sessionStorage.setItem('drq_v', '1'); hit('visits'); } // once per browser session
+      if (!localStorage.getItem('drq_u')) { localStorage.setItem('drq_u', '1'); hit('unique'); }      // once per browser (≈ per teacher)
+    } catch (e) { /* storage blocked or offline: simply do not count */ }
   })();
   </script>
 </body>
